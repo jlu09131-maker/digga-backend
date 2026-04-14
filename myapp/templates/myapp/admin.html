@@ -1,0 +1,188 @@
+{% extends "myapp/base.html" %}
+{% load static %}
+{% block title %}Digga Admin Dashboard{% endblock %}
+
+{% block content %}
+<aside class="h-screen w-64 fixed left-0 top-0 overflow-y-auto bg-surface-container-lowest flex flex-col py-8 z-50 border-r border-outline-variant/10">
+    <div class="text-xl font-black text-primary-container px-6 mb-10 font-headline tracking-tighter">Digga</div>
+    <nav class="flex-1 space-y-1 px-3">
+        <a onclick="showSection('overview')"  class="nav-link active flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">dashboard</span>Overview</a>
+        <a onclick="showSection('users')"     class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">group</span>Users</a>
+        <a onclick="showSection('drivers')"   class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">badge</span>Drivers</a>
+        <a onclick="showSection('vehicles')"  class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">trolley</span>Vehicles</a>
+        <a onclick="showSection('bookings')"  class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">calendar_month</span>Bookings</a>
+        <a onclick="showSection('payments')"  class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all"><span class="material-symbols-outlined text-sm">payments</span>Payments</a>
+    </nav>
+    <div class="px-6 mt-auto pt-6 border-t border-outline-variant/10 space-y-3">
+        <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-xl"><div class="w-9 h-9 rounded-full bg-primary-container/15 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-primary-container text-sm">admin_panel_settings</span></div><div class="min-w-0"><p id="adminName" class="text-xs font-bold text-on-surface truncate">Admin</p><p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Super Access</p></div></div>
+        <button id="logoutBtn" class="w-full py-2.5 flex items-center justify-center gap-2 text-error hover:opacity-75 transition-all text-sm font-medium"><span class="material-symbols-outlined text-sm">logout</span>Logout</button>
+    </div>
+</aside>
+
+<main class="ml-64 p-8 min-h-screen">
+    <!-- Overview Section -->
+    <section id="sec-overview">
+        <header class="flex justify-between items-end mb-10"><div><span class="text-[0.6875rem] uppercase tracking-[0.2em] text-on-surface-variant font-medium">Global Dashboard</span><h1 class="text-5xl font-headline font-bold tracking-tight text-on-surface mt-1 leading-tight">System Analytics</h1></div><div class="flex items-center gap-2 px-4 py-2 glass-card rounded-lg border border-outline-variant/15"><div class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></div><span class="text-xs font-medium text-on-surface">Live Fleet: <span id="liveFleetCount" class="text-primary-container font-bold">—</span></span></div></header>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+            <div class="glass-card p-6 rounded-2xl relative overflow-hidden group"><span class="material-symbols-outlined absolute top-4 right-4 text-5xl text-primary-container opacity-10 group-hover:opacity-20 transition-opacity">payments</span><p class="text-[0.6875rem] uppercase tracking-widest text-on-surface-variant mb-3">Total Revenue</p><p id="totalRevenue" class="text-3xl font-headline font-bold text-primary-container">₹0</p></div>
+            <div class="glass-card p-6 rounded-2xl relative overflow-hidden group"><span class="material-symbols-outlined absolute top-4 right-4 text-5xl text-secondary opacity-10 group-hover:opacity-20 transition-opacity">calendar_month</span><p class="text-[0.6875rem] uppercase tracking-widest text-on-surface-variant mb-3">Active Bookings</p><p id="activeBookings" class="text-3xl font-headline font-bold text-secondary">0</p></div>
+            <div class="glass-card p-6 rounded-2xl relative overflow-hidden group"><span class="material-symbols-outlined absolute top-4 right-4 text-5xl text-green-400 opacity-10 group-hover:opacity-20 transition-opacity">group</span><p class="text-[0.6875rem] uppercase tracking-widest text-on-surface-variant mb-3">Total Users</p><p id="totalUsers" class="text-3xl font-headline font-bold text-green-400">0</p></div>
+            <div class="glass-card p-6 rounded-2xl relative overflow-hidden group"><span class="material-symbols-outlined absolute top-4 right-4 text-5xl text-error opacity-10 group-hover:opacity-20 transition-opacity">trolley</span><p class="text-[0.6875rem] uppercase tracking-widest text-on-surface-variant mb-3">Total Vehicles</p><p id="totalVehicles" class="text-3xl font-headline font-bold text-error">0</p></div>
+        </div>
+        <div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="px-6 py-4 border-b border-outline-variant/10 flex justify-between items-center"><h2 class="font-headline font-bold">Recent Bookings</h2><button onclick="showSection('bookings')" class="text-xs text-primary-container hover:underline">View all →</button></div><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">User</th><th class="px-5 py-3 text-left text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">Route</th><th class="px-5 py-3 text-left text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">Status</th><th class="px-5 py-3 text-left text-[10px] font-medium text-on-surface-variant uppercase tracking-wider">Amount</th></tr></thead><tbody id="recentBookingsTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="5" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="sec-users" class="hidden"><h1 class="text-4xl font-headline font-bold mb-8">Users</h1><div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Name</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Email</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Mobile</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Active</th></tr></thead><tbody id="usersTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="5" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div></section>
+
+    <!-- Drivers Section -->
+    <section id="sec-drivers" class="hidden"><h1 class="text-4xl font-headline font-bold mb-8">Drivers</h1><div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Name</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Email</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Mobile</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Active</th></tr></thead><tbody id="driversTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="5" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div></section>
+
+    <!-- Vehicles Section -->
+    <section id="sec-vehicles" class="hidden"><div class="flex justify-between items-center mb-8"><h1 class="text-4xl font-headline font-bold">Vehicles</h1><button onclick="openAddVehicleModal()" class="px-5 py-2.5 bg-primary-container text-on-primary font-bold rounded-xl text-sm hover:brightness-110 active:scale-95 transition-all flex items-center gap-2"><span class="material-symbols-outlined text-sm">add</span>Add Vehicle</button></div><div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Type</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Driver</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Capacity</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">₹/km</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Status</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Actions</th></tr></thead><tbody id="vehiclesTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="7" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div></section>
+
+    <!-- Bookings Section -->
+    <section id="sec-bookings" class="hidden"><div class="flex flex-wrap justify-between items-center gap-4 mb-8"><h1 class="text-4xl font-headline font-bold">Bookings</h1><select id="bookingStatusFilter" onchange="loadAllBookings()" class="bg-surface-container-high border border-outline-variant/30 rounded-lg px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary-container"><option value="">All Statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div><div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">User</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Pickup</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Drop</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Vehicle</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Status</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Amount</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Actions</th></tr></thead><tbody id="allBookingsTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="8" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div></section>
+
+    <!-- Payments Section -->
+    <section id="sec-payments" class="hidden"><h1 class="text-4xl font-headline font-bold mb-8">Payments</h1><div class="glass-card rounded-2xl border border-outline-variant/10 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full"><thead class="bg-surface-container-high"><tr><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">ID</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Booking</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Amount</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Mode</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Status</th><th class="px-5 py-3 text-left text-[10px] text-on-surface-variant uppercase tracking-wider">Date</th></tr></thead><tbody id="paymentsTbody" class="divide-y divide-outline-variant/10"><tr><td colspan="6" class="text-center py-8 text-on-surface-variant"><div class="spinner mx-auto mb-2"></div>Loading…</td></tr></tbody></table></div></div></section>
+</main>
+
+<!-- Add Vehicle Modal -->
+<div id="addVehicleModal" class="modal-overlay hidden">
+    <div class="modal-box">
+        <h2 class="font-headline text-xl font-bold mb-5">Add New Vehicle</h2>
+        <div class="space-y-4">
+            <div><label class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant font-semibold mb-1 block">Vehicle Type</label><input id="vType" placeholder="e.g. JCB Excavator" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg py-3 px-4 text-sm text-on-surface focus:outline-none focus:border-primary-container transition-all"></div>
+            <div><label class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant font-semibold mb-1 block">Driver ID (optional)</label><input id="vDriver" type="number" placeholder="Person ID of driver" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg py-3 px-4 text-sm text-on-surface focus:outline-none focus:border-primary-container transition-all"></div>
+            <div class="grid grid-cols-2 gap-4"><div><label class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant font-semibold mb-1 block">Capacity</label><input id="vCapacity" type="number" placeholder="e.g. 5" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg py-3 px-4 text-sm text-on-surface focus:outline-none focus:border-primary-container transition-all"></div><div><label class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant font-semibold mb-1 block">Price / km (₹)</label><input id="vPrice" type="number" step="0.01" placeholder="e.g. 15.00" class="w-full bg-surface-container-high border border-outline-variant/30 rounded-lg py-3 px-4 text-sm text-on-surface focus:outline-none focus:border-primary-container transition-all"></div></div>
+        </div>
+        <div class="flex gap-3 mt-6"><button onclick="closeModal('addVehicleModal')" class="flex-1 py-3 rounded-xl border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-high text-sm font-bold transition-all">Cancel</button><button onclick="submitVehicle()" class="flex-1 py-3 rounded-xl bg-primary-container text-on-primary font-bold text-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"><span>Add Vehicle</span><span id="vSpinner" class="spinner hidden"></span></button></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    requireAuth(["Admin"]);
+    document.getElementById("adminName").textContent = localStorage.getItem("user_name") || "Admin";
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    // Define sections array inside DOMContentLoaded
+    const sections = ["overview","users","drivers","vehicles","bookings","payments"];
+    
+    window.showSection = function(name) {
+        sections.forEach(s => {
+            const el = document.getElementById(`sec-${s}`);
+            if (el) el.classList.toggle("hidden", s !== name);
+        });
+        document.querySelectorAll(".nav-link").forEach((el, i) => {
+            const isActive = sections[i] === name;
+            el.className = `nav-link flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer transition-all ${isActive ? "bg-primary-container/10 text-primary-container border-r-4 border-primary-container" : "text-on-surface-variant hover:bg-surface-container-low hover:text-white"}`;
+        });
+        if (name === "overview")  loadOverview();
+        if (name === "users")     loadUsers();
+        if (name === "drivers")   loadDrivers();
+        if (name === "vehicles")  loadVehiclesTable();
+        if (name === "bookings")  loadAllBookings();
+        if (name === "payments")  loadPayments();
+    };
+
+    window.openModal = function(id) { document.getElementById(id).classList.remove("hidden"); };
+    window.closeModal = function(id) { document.getElementById(id).classList.add("hidden"); };
+    window.openAddVehicleModal = function() { openModal("addVehicleModal"); };
+
+    async function loadOverview() {
+        const [bRes, aRes, vRes, uRes] = await Promise.all([fetchWithAuth("/api/bookings/?status=completed"), fetchWithAuth("/api/bookings/?status=ongoing"), fetchWithAuth("/api/vehicles/"), fetchWithAuth("/api/persons/?role=User")]);
+        const [completed, active, vehicles, users] = await Promise.all([safeJson(bRes), safeJson(aRes), safeJson(vRes), safeJson(uRes)]);
+        if (Array.isArray(completed)) { const total = completed.reduce((s, b) => s + parseFloat(b.total_amount || 0), 0); document.getElementById("totalRevenue").textContent = `₹${total.toFixed(0)}`; }
+        if (Array.isArray(active))   document.getElementById("activeBookings").textContent = active.length;
+        if (Array.isArray(users))    document.getElementById("totalUsers").textContent = users.length;
+        if (Array.isArray(vehicles)) { document.getElementById("totalVehicles").textContent = vehicles.length; document.getElementById("liveFleetCount").textContent = vehicles.filter(v => v.status === "available").length; }
+        const recRes = await fetchWithAuth("/api/bookings/");
+        const recent = await safeJson(recRes);
+        const tbody = document.getElementById("recentBookingsTbody");
+        if (!Array.isArray(recent) || !recent.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-on-surface-variant text-sm">No bookings yet.</td></tr>`; return; }
+        tbody.innerHTML = recent.slice(0, 10).map(b => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${b.booking_id}</td><td class="px-5 py-3 text-sm">${b.user_name || "—"}</td><td class="px-5 py-3 text-xs text-on-surface-variant max-w-[150px] truncate">${b.pickup_location} → ${b.drop_location}</td><td class="px-5 py-3">${statusBadge(b.status)}</td><td class="px-5 py-3 text-sm font-headline">₹${parseFloat(b.total_amount||0).toFixed(0)}</td></tr>`).join("");
+    }
+
+    async function loadUsers() {
+        const res = await fetchWithAuth("/api/persons/?role=User");
+        const users = await safeJson(res);
+        const tbody = document.getElementById("usersTbody");
+        if (!Array.isArray(users) || !users.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-on-surface-variant text-sm">No users found.</td></tr>`; return; }
+        tbody.innerHTML = users.map(u => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${u.person_id}</td><td class="px-5 py-3 text-sm font-medium">${u.name}</td><td class="px-5 py-3 text-sm text-on-surface-variant">${u.email}</td><td class="px-5 py-3 text-sm text-on-surface-variant">${u.mobile}</td><td class="px-5 py-3">${u.is_active ? '<span class="text-green-400 text-xs font-bold">✓ Active</span>' : '<span class="text-error text-xs font-bold">✗ Inactive</span>'}</td></tr>`).join("");
+    }
+
+    async function loadDrivers() {
+        const res = await fetchWithAuth("/api/persons/?role=Driver");
+        const drivers = await safeJson(res);
+        const tbody = document.getElementById("driversTbody");
+        if (!Array.isArray(drivers) || !drivers.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-on-surface-variant text-sm">No drivers found.</td></tr>`; return; }
+        tbody.innerHTML = drivers.map(d => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${d.person_id}</td><td class="px-5 py-3 text-sm font-medium">${d.name}</td><td class="px-5 py-3 text-sm text-on-surface-variant">${d.email}</td><td class="px-5 py-3 text-sm text-on-surface-variant">${d.mobile}</td><td class="px-5 py-3">${d.is_active ? '<span class="text-green-400 text-xs font-bold">✓ Active</span>' : '<span class="text-error text-xs font-bold">✗ Inactive</span>'}</td></tr>`).join("");
+    }
+
+    async function loadVehiclesTable() {
+        const res = await fetchWithAuth("/api/vehicles/");
+        const vehicles = await safeJson(res);
+        const tbody = document.getElementById("vehiclesTbody");
+        if (!Array.isArray(vehicles) || !vehicles.length) { tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-on-surface-variant text-sm">No vehicles found.</td></tr>`; return; }
+        tbody.innerHTML = vehicles.map(v => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${v.vehicle_id}</td><td class="px-5 py-3 text-sm font-medium">${v.vehicle_type}</td><td class="px-5 py-3 text-sm text-on-surface-variant">${v.driver_name || "Unassigned"}</td><td class="px-5 py-3 text-sm">${v.capacity || "—"}</td><td class="px-5 py-3 text-sm font-headline text-primary-container">₹${v.price_per_km}</td><td class="px-5 py-3">${statusBadge(v.status)}</td><td class="px-5 py-3"><button onclick="deleteVehicle(${v.vehicle_id})" class="text-xs text-error font-bold hover:opacity-75 transition-opacity">Delete</button></td></tr>`).join("");
+    }
+
+    window.submitVehicle = async function() {
+        const type = document.getElementById("vType").value.trim();
+        const driver = document.getElementById("vDriver").value;
+        const capacity = document.getElementById("vCapacity").value;
+        const price = document.getElementById("vPrice").value;
+        if (!type || !price) { showToast("Vehicle type and price are required.", "warning"); return; }
+        const btn = document.querySelector('#addVehicleModal button[onclick="submitVehicle()"]');
+        const sp = document.getElementById("vSpinner");
+        if (btn) btn.disabled = true; sp.classList.remove("hidden");
+        const body = { vehicle_type: type, price_per_km: parseFloat(price) };
+        if (driver && driver.trim() !== "") body.driver = parseInt(driver);
+        if (capacity && capacity.trim() !== "") body.capacity = parseInt(capacity);
+        const res = await fetchWithAuth("/api/vehicles/", { method: "POST", body: JSON.stringify(body) });
+        const data = await safeJson(res);
+        if (btn) btn.disabled = false; sp.classList.add("hidden");
+        if (res.ok) { showToast("Vehicle added!", "success"); closeModal("addVehicleModal"); loadVehiclesTable(); }
+        else { showToast(data.detail || "Failed to add vehicle.", "error"); }
+    };
+
+    window.loadAllBookings = async function() {
+        const filter = document.getElementById("bookingStatusFilter").value;
+        const res = await fetchWithAuth("/api/bookings/" + (filter ? `?status=${filter}` : ""));
+        const bookings = await safeJson(res);
+        const tbody = document.getElementById("allBookingsTbody");
+        if (!Array.isArray(bookings) || !bookings.length) { tbody.innerHTML = `<td><td colspan="8" class="text-center py-8 text-on-surface-variant text-sm">No bookings found.</td></tr>`; return; }
+        tbody.innerHTML = bookings.map(b => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${b.booking_id}</td><td class="px-5 py-3 text-sm">${b.user_name || "—"}</td><td class="px-5 py-3 text-xs text-on-surface-variant max-w-[120px] truncate">${b.pickup_location}</td><td class="px-5 py-3 text-xs text-on-surface-variant max-w-[120px] truncate">${b.drop_location}</td><td class="px-5 py-3 text-xs">${b.vehicle_detail?.vehicle_type || "—"}</td><td class="px-5 py-3">${statusBadge(b.status)}</td><td class="px-5 py-3 text-sm font-headline">₹${parseFloat(b.total_amount||0).toFixed(0)}</td><td class="px-5 py-3">${["pending","accepted","ongoing"].includes(b.status) ? `<button onclick="cancelBookingAdmin(${b.booking_id})" class="text-xs text-error font-bold hover:opacity-75">Cancel</button>` : '<span class="text-xs text-on-surface-variant">—</span>'}</td></tr>`).join("");
+    };
+
+    window.cancelBookingAdmin = async function(id) {
+        if (!confirm(`Cancel booking #${id}?`)) return;
+        const res = await fetchWithAuth(`/api/bookings/${id}/cancel/`, { method: "POST" });
+        const d = await safeJson(res);
+        res.ok ? (showToast("Booking cancelled.", "info"), loadAllBookings()) : showToast(d.detail || "Failed.", "error");
+    };
+
+    async function loadPayments() {
+        const res = await fetchWithAuth("/api/payments/");
+        const payments = await safeJson(res);
+        const tbody = document.getElementById("paymentsTbody");
+        if (!Array.isArray(payments) || !payments.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-on-surface-variant text-sm">No payments found.</td></tr>`; return; }
+        tbody.innerHTML = payments.map(p => `<tr class="hover:bg-surface-container-high/30 transition-colors"><td class="px-5 py-3 text-sm font-mono">#${p.payment_id}</td><td class="px-5 py-3 text-sm font-mono">#${p.booking}</td><td class="px-5 py-3 text-sm font-headline text-primary-container">₹${parseFloat(p.amount||0).toFixed(2)}</td><td class="px-5 py-3 text-sm capitalize">${p.payment_mode}</td><td class="px-5 py-3">${statusBadge(p.payment_status)}</td><td class="px-5 py-3 text-xs text-on-surface-variant">${new Date(p.payment_date).toLocaleDateString()}</td></tr>`).join("");
+    }
+
+    window.deleteVehicle = async function(id) {
+        if (!confirm(`Delete vehicle #${id}? This cannot be undone.`)) return;
+        const res = await fetchWithAuth(`/api/vehicles/${id}/`, { method: "DELETE" });
+        if (res.ok || res.status === 204) { showToast("Vehicle deleted.", "info"); loadVehiclesTable(); }
+        else { const d = await safeJson(res); showToast(d.detail || "Failed to delete vehicle.", "error"); }
+    };
+
+    // Initial load
+    showSection("overview");
+});
+</script>
+{% endblock %}
